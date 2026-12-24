@@ -1,7 +1,7 @@
 // Walks the whole app in WebKit (iPad engine). node tools/check.mjs <outDir> [photo.jpg ...]
 import { createRequire } from 'module'; import path from 'path';
 const require = createRequire(process.env.HOME + '/Projects/family-reel/package.json'); const { webkit } = require('playwright');
-const [out, ...photos] = process.argv.slice(2), url = 'file://' + path.resolve(new URL('../index.html', import.meta.url).pathname);
+const [out, ...photos] = process.argv.slice(2), url = process.env.SKETCHPAD_URL || 'file://' + path.resolve(new URL('../index.html', import.meta.url).pathname);
 const b = await webkit.launch(); let bad = 0; const fail = m => { bad++; console.log('FAIL', m); };
 const SIZES = { ipad: [1180, 820], ipadTall: [820, 1180], phone: [390, 844], phoneWide: [844, 390], mac: [1440, 900] };
 const mk = async (s, touch = true) => { const c = await b.newContext({ viewport: { width: s[0], height: s[1] }, deviceScaleFactor: 1, reducedMotion: 'reduce', hasTouch: touch }); const p = await c.newPage(); p.on('pageerror', e => fail(e.message)); p.on('console', m => m.type() === 'error' && fail(m.text())); await p.goto(url); return p; };
