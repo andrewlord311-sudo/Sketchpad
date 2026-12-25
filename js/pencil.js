@@ -237,12 +237,21 @@
       let cost = list.map(({ s }) => s.rub || s.clear || s.faint ? 0 : s.col && !s.tex ? 90 + len(s) * 1.1 : s.tex ? 2600 / texN : 140 + len(s) * 2.4);
       const total = cost.reduce((a, b) => a + b, 0), squeeze = Math.min(1, 9000 / total); cost = cost.map(v => v * squeeze);
       let k = 0, into = 0, last = performance.now();
+      // see-through felt ink would build up if a stroke were drawn in overlapping bits, so each frame redraws it whole
+      const keep = document.createElement('canvas'), kg = keep.getContext('2d'); keep.width = this.pen.width; keep.height = this.pen.height; let held = -1;
+      const part = (st, from, to) => {
+        if (!st.s.col) { this.paint(st, from, to, true); return; }
+        const g = this.pen.getContext('2d');
+        if (held !== k) { held = k; kg.globalCompositeOperation = 'copy'; kg.drawImage(this.pen, 0, 0); }
+        else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(keep, 0, 0); }
+        this.paint(st, 0, to, true);
+      };
       const tick = now => {
         let dt = Math.min(60, now - last); last = now;
         while (k < list.length) {
           const left = cost[k] - into;
-          if (dt >= left) { this.paint(list[k], cost[k] ? into / cost[k] : 0, 1, true); dt -= left; into = 0; k++; }
-          else { this.paint(list[k], into / cost[k], (into + dt) / cost[k], true); into += dt; break; }
+          if (dt >= left) { part(list[k], cost[k] ? into / cost[k] : 0, 1); dt -= left; into = 0; k++; }
+          else { part(list[k], into / cost[k], (into + dt) / cost[k]); into += dt; break; }
         }
         this.compose();
         if (k < list.length) this.raf = requestAnimationFrame(tick); else { this.show(i, false); if (done) done(); }

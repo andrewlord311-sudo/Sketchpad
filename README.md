@@ -27,3 +27,6 @@ The paper is 800 x 600. Add an entry to a pictures file with `steps`, each with 
     node tools/check.mjs /tmp/sheets          (add --felt for the felt pen part only)
 
 A new picture also needs `level` (1 easy, 2, 3) and a felt version: in `js/felt.js`, or as `felt` on the picture itself, as in `js/pictures-easy.js`.
+
+## Publishing
+When any `js` or `css` file changes, raise every `?v=` number in `index.html`. Otherwise a device can mix old and new files for ten minutes and the page breaks.
