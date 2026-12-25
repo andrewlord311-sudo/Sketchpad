@@ -247,7 +247,7 @@
         this.paint(st, 0, to, true);
       };
       const tick = now => {
-        let dt = Math.min(60, now - last); last = now;
+        let dt = Math.max(0, Math.min(60, now - last)); last = now;   // the first frame's clock can be a touch early
         while (k < list.length) {
           const left = cost[k] - into;
           if (dt >= left) { part(list[k], cost[k] ? into / cost[k] : 0, 1); dt -= left; into = 0; k++; }
