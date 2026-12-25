@@ -51,7 +51,38 @@
   const inside = (P, x, y) => tctx.isPointInPath(P, x, y);
 
   // ---------- items to strokes: {p:[[x,y]..], w, a, tex, taper} or {rub:Path2D} ----------
+  const cutout = d => ({ p: new Path2D('M-50,-50 L850,-50 L850,650 L-50,650 Z ' + d), rule: 'evenodd' });
   function strokes(item, seed) {
+    if (item.k === 'faint') return [{ faint: true, a: 1, p: [] }];
+    if (item.k === 'inkall') {            // the black outline at the end of a felt pen picture
+      return [{ clear: true, a: 1, p: [] }].concat(...item.items.map((it, i) => {
+        if (it.k === 'rub' || it.k === 'clear') return strokes(it, seed + i);
+        if (it.k === 'line' && !(it.a <= .5)) return strokes(Object.assign({}, it, { w: Math.max(2.4, (it.w || 2.6) * 1.25), a: 1, taper: 0 }), seed + i).map(s => Object.assign(s, { black: true }));
+        if (it.k === 'shade' && it.a === 1) return strokes(it, seed + i).map(s => Object.assign(s, { black: true }));
+        return [];
+      }));
+    }
+    if (item.k === 'felt') return feltStrokes(item, seed);
+    const out = plain(item, seed);
+    if (item.col) { const clips = [].concat(item.in || [], []).map(d => ({ p: new Path2D(d) })).concat((item.not || []).map(cutout)); out.forEach(s => { s.col = item.col; s.a = item.a || .9; if (clips.length) s.clips = clips; }); }
+    return out;
+  }
+  // felt pen: go round the edge, then fill with stripes that all lie the same way
+  function feltStrokes(item, seed) {
+    const R = rng(seed), w = item.w || 13, gap = w * .8, col = item.col, a = item.a || .8, out = [];
+    const clips = [{ p: new Path2D(item.d) }].concat([].concat(item.in || []).map(d => ({ p: new Path2D(d) })), (item.not || []).map(cutout));
+    if (item.edge !== 0) for (const p of sample(item.d, 5)) out.push({ p, w: w * .8, a, col, clips });
+    const [x0, y0, x1, y1] = bounds(item.d), P = new Path2D(item.d), ang = (item.angle === undefined ? -35 : item.angle) * Math.PI / 180, ux = Math.cos(ang), uy = Math.sin(ang), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rad = Math.hypot(x1 - x0, y1 - y0) / 2 + 4;
+    for (let o = -rad; o < rad; o += gap) {
+      const oo = o + (R() - .5) * 1.6, tilt = (R() - .5) * 3; let run = null;
+      for (let s = -rad; s <= rad; s += 4) {
+        const n = oo + tilt * s / rad, x = cx + ux * s - uy * n, y = cy + uy * s + ux * n;
+        if (inside(P, x, y)) { if (!run) out.push({ p: run = [[x - ux * w * .4, y - uy * w * .4]], w, a, col, clips }); run.push([x, y]); } else run = null;
+      }
+    }
+    return out.filter(s => s.p.length > 1);
+  }
+  function plain(item, seed) {
     const R = rng(seed), out = [], k = item.k;
     if (k === 'clear') return [{ clear: true, a: 1, p: [] }];
     if (k === 'rub') return [{ rub: new Path2D(item.d) }];
@@ -125,6 +156,9 @@
   // ---------- drawing ----------
   const GRAPHITE = '#33343a', BLUE = '#1c63c4';
   function drawStroke(g, s, from, to, col, alpha) {
+    if (s.clips) { g.save(); for (const c of s.clips) g.clip(c.p, c.rule || 'nonzero'); drawMark(g, s, from, to, col, alpha); g.restore(); } else drawMark(g, s, from, to, col, alpha);
+  }
+  function drawMark(g, s, from, to, col, alpha) {
     if (s.rub) { g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fill(s.rub); g.restore(); return; }
     const p = s.p, n = p.length - 1; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = s.a * (alpha || 1);
     const a = Math.floor(from * n), b = Math.ceil(to * n);
@@ -155,37 +189,41 @@
     constructor(canvas, pic, opts) {
       this.cv = canvas; this.pic = pic; this.opts = opts || {}; this.cache = [];
       this.showGuides = true; this.highlight = true; this.grid = false; this.step = 0; this.raf = 0;
-      this.ink = document.createElement('canvas'); this.gd = document.createElement('canvas'); this.tmp = document.createElement('canvas');
+      this.ink = document.createElement('canvas'); this.gd = document.createElement('canvas'); this.pen = document.createElement('canvas'); this.tmp = document.createElement('canvas');
       this.resize();
     }
     resize() {
       const px = this.opts.px || Math.min(1600, Math.max(400, Math.round(this.cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))));
-      for (const k of [this.cv, this.ink, this.gd, this.tmp]) { k.width = px; k.height = Math.round(px * H / W); }
+      for (const k of [this.cv, this.ink, this.gd, this.pen, this.tmp]) { k.width = px; k.height = Math.round(px * H / W); }
       this.s = px / W;
     }
     list(i) {
-      if (!this.cache[i]) this.cache[i] = this.pic.steps[i].draw.flatMap((it, j) => strokes(it, i * 1000 + j * 17 + 3).map(s => ({ s, guide: it.k === 'guide' })));
+      if (!this.cache[i]) this.cache[i] = this.pic.steps[i].draw.flatMap((it, j) => strokes(it, i * 1000 + j * 17 + 3).map(s => ({ s, guide: it.k === 'guide', keepPen: it.k === 'inkall' })));
       return this.cache[i];
     }
     layer(cv) { const g = cv.getContext('2d'); g.setTransform(this.s, 0, 0, this.s, 0, 0); return g; }
     paint(st, from, to, fresh) {
-      if (st.s.clear) { for (const cv of [this.ink, this.gd]) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); } return; }
+      if (st.s.clear) { for (const cv of st.keepPen ? [this.ink] : [this.ink, this.gd, this.pen]) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); } return; }
+      if (st.s.faint) { const g = this.ink.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 0, this.ink.width, this.ink.height); g.restore(); return; }
+      if (st.s.col) { const g = this.layer(this.pen); g.globalCompositeOperation = 'multiply'; drawStroke(g, st.s, from, to, st.s.col, 1); return; }
+      if (st.s.black) { drawStroke(this.layer(this.ink), st.s, from, to, '#1b1b20', 1); return; }
       const g = this.layer(st.guide ? this.gd : this.ink), hot = fresh && this.highlight && !st.s.tex;
       drawStroke(g, st.s, from, to, hot ? BLUE : GRAPHITE, st.guide && !hot ? .85 : 1);
     }
     hasGuides(i) { const st = this.pic.steps, r = st.findIndex(s => s.rubGuides); return (r < 0 || i < r) && st.slice(0, i + 1).some(s => s.draw.some(d => d.k === 'guide')); }
     guidesOn(i) { const r = this.pic.steps.findIndex(s => s.rubGuides); return this.showGuides && (r < 0 || i < r); }
     base(i) {                              // everything before step i, straight away
-      for (const cv of [this.ink, this.gd]) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
+      for (const cv of [this.ink, this.gd, this.pen]) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
       for (let j = 0; j < i; j++) this.list(j).forEach(st => this.paint(st, 0, 1, false));
     }
     compose() {
       const g = this.cv.getContext('2d'), w = this.cv.width, h = this.cv.height, t = this.tmp.getContext('2d');
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#fffdf7'; g.fillRect(0, 0, w, h);
       if (this.grid) { g.strokeStyle = 'rgba(201,84,60,.45)'; g.lineWidth = Math.max(1, this.s); g.beginPath(); for (let i = 1; i < 4; i++) { g.moveTo(w * i / 4, 0); g.lineTo(w * i / 4, h); } for (let i = 1; i < 3; i++) { g.moveTo(0, h * i / 3); g.lineTo(w, h * i / 3); } g.stroke(); }
+      g.globalCompositeOperation = 'multiply'; g.drawImage(this.pen, 0, 0); g.globalCompositeOperation = 'source-over';
       t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'copy'; t.drawImage(this.ink, 0, 0);
       if (this.guidesOn(this.step)) { t.globalCompositeOperation = 'source-over'; t.drawImage(this.gd, 0, 0); }
-      t.globalCompositeOperation = 'destination-in'; t.fillStyle = t.createPattern(grainCanvas(), 'repeat'); t.fillRect(0, 0, w, h);
+      if (!this.pic.steps.slice(0, this.step + 1).some(s => s.inked)) { t.globalCompositeOperation = 'destination-in'; t.fillStyle = t.createPattern(grainCanvas(), 'repeat'); t.fillRect(0, 0, w, h); }
       t.globalCompositeOperation = 'source-over';
       g.drawImage(this.tmp, 0, 0);
     }
@@ -196,7 +234,7 @@
       // lines are drawn at a watchable speed; shading strokes share a fixed time
       const len = s => { let t = 0; for (let k = 1; k < s.p.length; k++) t += Math.hypot(s.p[k][0] - s.p[k - 1][0], s.p[k][1] - s.p[k - 1][1]); return t; };
       const texN = list.filter(x => x.s.tex).length || 1;
-      let cost = list.map(({ s }) => s.rub || s.clear ? 0 : s.tex ? 2600 / texN : 140 + len(s) * 2.4);
+      let cost = list.map(({ s }) => s.rub || s.clear || s.faint ? 0 : s.col && !s.tex ? 90 + len(s) * 1.1 : s.tex ? 2600 / texN : 140 + len(s) * 2.4);
       const total = cost.reduce((a, b) => a + b, 0), squeeze = Math.min(1, 9000 / total); cost = cost.map(v => v * squeeze);
       let k = 0, into = 0, last = performance.now();
       const tick = now => {
@@ -218,7 +256,8 @@
   const G = (d, w) => ({ k: 'guide', d, w }), L = (d, w, o) => Object.assign({ k: 'line', d, w }, o),
     rub = d => ({ k: 'rub', d }), clear = { k: 'clear' }, shade = (d, f, o) => Object.assign({ k: 'shade', d, f }, o),
     fur = (d, o) => Object.assign({ k: 'fur', d }, o), dots = (d, o) => Object.assign({ k: 'dots', d }, o),
+    felt = (d, col, o) => Object.assign({ k: 'felt', d, col }, o),
     scales = (d, o) => Object.assign({ k: 'scales', d }, o);
-  window.Pencil = { W, H, Sheet, c, cc, l, poly, el, mir, move, mapPath, G, L, rub, clear, shade, fur, dots, scales, rng };
+  window.Pencil = { W, H, Sheet, c, cc, l, poly, el, mir, move, mapPath, G, L, rub, clear, shade, fur, dots, scales, felt, rng };
   window.PICTURES = []; window.LESSONS = [];
 })();

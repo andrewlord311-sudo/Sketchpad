@@ -4,15 +4,16 @@ A sketching teacher for an eight-year-old, used on a screen beside real paper.
 Plain HTML, JavaScript and CSS: no build step, no dependencies, no accounts, no sound.
 Open `index.html`.
 
-- **Pick a picture**: 12 pictures, each built up in 6 to 8 steps with a short instruction. New lines are blue; earlier ones are pencil grey.
+- **Pick a picture**: 20 pictures in three groups: 8 nice and easy (4 steps, no guide lines, nothing to rub out), then a bit harder and tricky (6 to 8 steps). Each step has a short instruction. New lines are blue; earlier ones are pencil grey.
 - **Draw anything you like**: a photo becomes six drawing steps with a grid. Worked out on the device; the photo is never uploaded or saved.
-- **Learn the tricks**: 10 lessons (line, shapes, looking, shadow, hatching, texture, sizes, near and far, planning, how to draw anything).
+- **Pencil or felt pens**: any picture or photo can be finished either way. Felt steps say which end of the pen to use (broad or narrow) and which colours; each picture has three colour sets.
+- **Learn the tricks**: 11 lessons (line, shapes, looking, shadow, hatching, texture, sizes, near and far, planning, felt pens, how to draw anything).
 
 Progress is in `localStorage` (`sketchpad_v1`).
 
 ## Folders
 - `js/pencil.js`: draws lines, fur, scales and shading as pencil strokes. `js/photo.js`: photo mode. `js/app.js`: screens.
-- `js/pictures-animals.js`, `js/pictures-more.js`, `js/lessons.js`: the drawings and words.
+- `js/pictures-easy.js`, `js/pictures-animals.js`, `js/pictures-more.js`, `js/lessons.js`: the drawings and words. `js/felt.js`: the felt pen steps and colours for each picture, and the felt pen lesson.
 - `thumbs/`: finished pictures for the cards, made by the tool below.
 - `tools/`: `sheet.mjs` draws every step for checking; `check.mjs` walks the whole app in WebKit.
 
@@ -22,4 +23,7 @@ The paper is 800 x 600. Add an entry to a pictures file with `steps`, each with 
 `c('x,y x,y ...')` makes a smooth curve through points, `cc` a closed one, `el` an oval. `rubGuides: true` marks the step where the light lines go.
 
     node tools/sheet.mjs /tmp/sheets my-picture --thumbs
-    node tools/check.mjs /tmp/sheets
+    node tools/sheet.mjs /tmp/sheets my-picture --felt --thumbs
+    node tools/check.mjs /tmp/sheets          (add --felt for the felt pen part only)
+
+A new picture also needs `level` (1 easy, 2, 3) and a felt version: in `js/felt.js`, or as `felt` on the picture itself, as in `js/pictures-easy.js`.

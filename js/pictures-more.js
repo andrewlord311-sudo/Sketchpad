@@ -15,7 +15,7 @@
   const spr = [[270, 310, 30], [330, 330, -40], [392, 318, 70], [456, 334, 10], [522, 314, -30], [320, 240, 60], [376, 252, -20], [440, 236, 40], [486, 252, 100], [378, 180, 20], [424, 176, -50]];
   const capsule = ([x, y, r]) => el(x, y, 13, 5, r);
   PICTURES.push({
-    id: 'cupcake', name: 'Cupcake', level: 1, uses: ['shapes', 'shade'],
+    id: 'cupcake', name: 'Cupcake', level: 2, uses: ['shapes', 'shade'],
     steps: [
       { t: 'A bucket and a triangle', s: 'Lightly draw a line down the middle. Draw a bucket shape at the bottom and a big triangle sitting on top.', draw: [G('M400,50 L400,570'), G(poly('236,350 564,350 516,530 284,530')), G(poly('400,80 600,350 200,350'))] },
       { t: 'Swirls of icing', s: 'Start at the bottom. Draw a wide squashy cloud, then a smaller one on top, then a little one with a point.', tip: 'Each swirl sits in front of the one below it, so rub out any lines you can see through it.', draw: [L(t1, 2.8), rub(t2), L(t2, 2.8), rub(t3), L(t3, 2.8)] },
@@ -39,7 +39,7 @@
   const veins = [c('414,270 500,190 612,96'), c('414,274 540,200 690,150'), c('414,282 540,254 672,226'), c('414,292 500,296 590,290')], veinsLo = [c('414,310 520,340 626,370'), c('414,316 510,380 622,452'), c('414,324 470,400 544,488')];
   const spots = [el(640, 118, 15, 12), el(668, 166, 12, 12), el(640, 212, 11, 10), el(592, 366, 17, 16), el(596, 424, 15, 15), el(552, 452, 12, 12)];
   PICTURES.push({
-    id: 'butterfly', name: 'Butterfly', level: 1, uses: ['lines', 'shapes', 'sizes'],
+    id: 'butterfly', name: 'Butterfly', level: 2, uses: ['lines', 'shapes', 'sizes'],
     steps: [
       { t: 'A line and four circles', s: 'Lightly draw a line down the middle of your paper. Add two big circles at the top and two smaller ones below.', tip: 'Measure with your finger: both sides should be the same distance from the line.', draw: [G('M400,60 L400,540'), G(el(580, 190, 122, 106)), G(el(220, 190, 122, 106)), G(el(550, 405, 92, 92)), G(el(250, 405, 92, 92))] },
       { t: 'The body', s: 'Draw a small round head, an oval middle and a long thin tail end. Add two curly feelers.', draw: [L(el(400, 226, 15, 15), 2.6), L(el(400, 274, 15, 34), 2.6), L(el(400, 366, 12, 60), 2.6), ...both(c('408,213 424,172 452,140 462,124 450,120 446,130'), 2)] },
@@ -154,4 +154,14 @@
       { t: 'Shiny wood', s: 'Shade the side darkest. Shade the front with lines going up and down, and leave a pale stripe so the wood looks polished.', draw: [shade(side, .95, { angle: 88, a: .6 }), shade(front, (x, y) => { if ([bedT, bedF, bedS, book, leg(1), leg(-1)].some(d => isIn(d, x, y))) return 0; const t = (x - 180) / 400; return y > cam(0, 56, -D)[1] ? .85 : (Math.abs(t - .3) < .05 || Math.abs(t - .37) < .015 ? .12 : .55); }, { angle: 89, a: .6 }), shade(top, .2, { angle: 12 }), shade(bedF, .6, { angle: 14 }), shade(bedS, .95, { a: .7 }), shade(leg(1), .7, { angle: 88 }), shade(leg(-1), .7, { angle: 88 }), L([90, 93, 96, 83, 80].map(h => LN([-20, h, -D - 3], [-4, h - .5, -D - 4]) + ' ' + LN([4, h - .5, -D - 4], [20, h, -D - 3])).join(' '), 1, { a: .6 }), shade(Q([-HW - 4, 0, -52], [HW + 14, 0, -52], [HW + 24, 0, D], [HW, 0, D], [HW, 0, -D], [-HW, 0, -D]), .5, { angle: 10 })] }
     ]
   });
+
+  const R = (id, r) => { PICTURES.find(p => p.id === id).r = r; };
+  R('cupcake', { t1, t2, t3, caseP, cherry: el(400, 96, 30, 28), spr: spr.map(capsule) });
+  R('butterfly', { up, lo, upIn, spots });
+  const blob = ring => ring.map(d => d + ` L${RX},${RY} Z`).join(' ');
+  R('rose', { all: blob(ring3), mid: blob(ring2), core: blob(ring1), leafR, leafL });
+  R('triceratops', { body: c('372,206 400,192 428,184 500,178 566,194 624,232 690,296 772,366 700,366 646,352') + trBody.slice(trBody.indexOf(' C650,390')), frill: 'M291,170 C300,130 320,106 350,102 C412,100 440,160 432,226 C426,290 392,340 334,360 C308,364 290,356 282,342 Z', face: trFace, h1: trH1, h2: trH2, h3: trH3 });
+  R('unicorn', { mane, fore, horn: unHorn + ' Z', ear: unEar + ' Z', face: unFace + ' Z' });
+  R('castle', { T1, T2, keep, roof1, roof2, tree, trunk });
+  R('piano', { front, side, top, bedT, bedF, bedS, book, legL: leg(-1), legR: leg(1) });
 })();

@@ -16,12 +16,13 @@
 <main id="home">
   <header class="top">
     <h1>Sketchpad</h1>
-    <p>Get some paper, a pencil and a rubber. What shall we draw?</p>
+    <p id="kit"></p>
+    <div class="switch" id="home-switch"></div>
   </header>
   <section aria-labelledby="h-pics">
     <h2 id="h-pics">Pick a picture</h2>
-    <p class="sub">Draw along, one step at a time. More pencils means a bit trickier.</p>
-    <div class="cards" id="pics"></div>
+    <p class="sub">Draw along, one step at a time.</p>
+    <div id="pics"></div>
   </section>
   <section class="photo-band" aria-labelledby="h-photo">
     <div>
@@ -59,6 +60,7 @@
       <p class="count" id="d-count"></p>
       <h2 id="d-title"></h2>
       <p id="d-say"></p>
+      <div id="d-pens"></div>
       <p class="tip" id="d-tip"></p>
       <div id="d-extra"></div>
     </div>
@@ -72,7 +74,9 @@
 <script src="js/pencil.js"></script>
 <script src="js/pictures-animals.js"></script>
 <script src="js/pictures-more.js"></script>
+<script src="js/pictures-easy.js"></script>
 <script src="js/lessons.js"></script>
+<script src="js/felt.js"></script>
 <script src="js/photo.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -14,6 +14,9 @@ button, .btn { font: inherit; color: inherit; cursor: pointer; }
 .top { margin-bottom: 30px; }
 h1 { font-size: clamp(44px, 7vw, 72px); line-height: 1; letter-spacing: -.02em; font-weight: 800; }
 .top p { font-size: 22px; margin-top: 10px; }
+#pics h3 { font-size: 23px; font-weight: 800; margin: 30px 0 12px; }
+#pics h3:first-child { margin-top: 8px; }
+#pics h3 span { display: block; font-size: 17px; font-weight: 400; color: var(--soft); }
 section h2 { font-size: 30px; line-height: 1.2; font-weight: 800; }
 .sub { color: var(--soft); margin: 2px 0 16px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
@@ -34,6 +37,19 @@ section h2 { font-size: 30px; line-height: 1.2; font-weight: 800; }
 .photo-in { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .err { color: #ffc9bd; max-width: 240px; font-size: 16px; }
 .err:empty { display: none; }
+
+.switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(43, 60, 66, .13); }
+.switch button { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 4px 18px; border: 0; border-radius: 12px; background: none; font-weight: 700; }
+.switch button[aria-pressed=true] { background: var(--paper); color: var(--blue); box-shadow: 0 1px 4px rgba(43, 60, 66, .25); }
+.switch svg { width: 26px; height: 26px; flex: none; }
+.top .switch { margin-top: 18px; }
+#d-pens:empty { display: none; }
+#d-pens { margin-top: 16px; }
+.nib { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 8px; }
+.nib svg { width: 74px; height: 26px; }
+.pens { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 17px; }
+.pens li { display: inline-flex; align-items: center; gap: 7px; }
+.pens i { width: 30px; height: 20px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
 
 #draw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 22px; height: 100vh; height: 100dvh; padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
 .stage { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; min-height: 0; min-width: 0; container-type: size; }
@@ -60,7 +76,7 @@ section h2 { font-size: 30px; line-height: 1.2; font-weight: 800; }
 .nav { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
 .nav .btn { min-height: 62px; font-size: 21px; }
 .dots { display: flex; gap: 2px; justify-content: center; }
-.dots button { width: 34px; height: 34px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.dots button { flex: 0 1 34px; min-width: 0; height: 34px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
 .dots button::before { content: ""; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--soft); }
 .dots button.past::before { background: var(--soft); }
 .dots button.now::before { background: var(--blue); border-color: var(--blue); transform: scale(1.35); }
@@ -76,6 +92,17 @@ body.big .nav { width: min(560px, 100%); margin: 0 auto; }
   body.big .stage { container-type: size; }
   body.big .paper { width: min(100cqw, calc((100cqh - 66px) * 4 / 3)); }
 }
+/* upright screens and small ones: pens and choices sit side by side to save height */
+@media (max-aspect-ratio: 1/1), (max-height: 600px) {
+  #d-pens { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 8px; }
+  #d-pens:empty { display: none; }
+  .nib { margin: 0; }
+  .tip { margin-top: 8px; padding: 8px 12px; }
+  #d-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+  #d-extra .switch button { min-height: 44px; padding: 2px 12px; }
+  .panel { gap: 8px; }
+  .words h2 { margin-bottom: 4px; }
+}
 @media (max-width: 700px) {
   body { font-size: 17px; }
   #home { padding-inline: 16px; }
@@ -84,7 +111,7 @@ body.big .nav { width: min(560px, 100%); margin: 0 auto; }
   #draw { padding-inline: 12px; gap: 10px; }
   .tools { gap: 5px; } .tool { font-size: 14px; padding: 2px 8px; min-height: 44px; }
   .words h2 { font-size: 25px; margin-bottom: 4px; } #d-say { font-size: 18px; } .tip { font-size: 17px; margin-top: 10px; }
-  .panel { gap: 8px; } .nav .btn { min-height: 54px; } .dots button { width: 30px; height: 26px; }
+  .panel { gap: 8px; } .nav .btn { min-height: 54px; } .dots button { flex-basis: 30px; height: 26px; }
 }
 @media (max-height: 600px) and (min-aspect-ratio: 1/1) {
   #draw { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }

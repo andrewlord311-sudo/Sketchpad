@@ -9,7 +9,7 @@
   const gpEar = cc('270,238 300,222 338,238 354,284 334,320 304,304 282,272');
   const gpPatch = cc('352,202 420,190 492,190 520,240 506,300 524,360 500,420 516,467 430,470 368,468 350,410 366,350 344,290 362,240');
   PICTURES.push({
-    id: 'guinea-pig', name: 'Guinea pig', level: 1, uses: ['shapes', 'texture'],
+    id: 'guinea-pig', name: 'Guinea pig', level: 2, uses: ['shapes', 'texture'],
     steps: [
       { t: 'Two eggs', s: 'Very lightly, draw a big egg lying on its side for the body. Add a smaller egg on the left for the head. Let them overlap.', tip: 'Start in the middle of your paper so there is room for the feet.', draw: [G(el(460, 330, 210, 140)), G(el(248, 340, 118, 104, -20))] },
       { t: 'One smooth outline', s: 'Go around the outside of both eggs in one line. There is hardly any neck! Make the nose end a bit blunt.', tip: 'Pull your pencil slowly and keep looking ahead to where the line is going.', draw: [L(gpBody, 2.8)] },
@@ -94,4 +94,11 @@
       { t: 'Shine and shadow', s: 'Rub a pale streak along the back to make it look wet. Shade a darker line where the flipper meets the body. Add a few lines to the water.', draw: [rub(cc('340,226 420,195 510,196 556,216 510,204 424,204')), fur('M60,562 L740,562 L740,592 L60,592 Z', { n: 130, len: 34, dir: 0, a: .5 })] }
     ]
   });
+
+  const R = (id, r) => { PICTURES.find(p => p.id === id).r = r; };
+  R('guinea-pig', { body: gpBody, ear: gpEar, patch: gpPatch, eye: el(212, 306, 17, 16) });
+  R('cat', { head: headFull, eyeR, eyeL: mir(eyeR) });
+  R('owl', { body: owlFull, wing, wingL: mir(wing), branch: c('60,494 180,476 328,482 472,478 600,460 746,462') + c('744,500 560,514 420,520 300,524 180,514 62,528').replace('M', ' L') + ' Z' });
+  R('fox', { body: cc('200,428 188,372 200,290 221,257 268,206 368,168 480,170 570,212 606,262 613,306 600,392 560,450 470,490 340,494 240,470'), tail: fxTail, head: fxHead, tip: fxTip });
+  R('dolphin', { body: dolBody, fin: fin + ' Z', flip: flip + ' Z', flukes: flukes + ' Z' });
 })();
