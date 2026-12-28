@@ -8,7 +8,7 @@ const root = path.resolve(new URL('..', import.meta.url).pathname); fs.mkdirSync
 const b = await webkit.launch(), p = await b.newPage({ viewport: { width: 1640, height: 1000 } });
 p.on('pageerror', e => console.log('ERROR', e.message));
 await p.setContent('<body style="margin:0;background:#888"></body>');
-for (const f of ['pencil', 'pictures-animals', 'pictures-more', 'pictures-easy', 'lessons', 'felt'].map(n => n + '.js')) await p.addScriptTag({ path: root + '/js/' + f });
+for (const f of ['pencil', 'pictures-animals', 'pictures-more', 'pictures-easy', 'pictures-magic', 'lessons', 'felt'].map(n => n + '.js')) await p.addScriptTag({ path: root + '/js/' + f });
 const all = await p.evaluate(felt => [...PICTURES, ...(felt ? [] : LESSONS)].map(x => x.id), felt);
 for (const id of ids.length ? ids : all) {
   const t = Date.now();

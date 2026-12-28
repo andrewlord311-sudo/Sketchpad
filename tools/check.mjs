@@ -47,7 +47,7 @@ await Promise.all([['ipad', 0], ['ipadTall', 1], ['phone', 2], ['phoneWide', 3]]
 { const p = await mk(SIZES.ipad), sum = () => p.evaluate(() => { const v = document.querySelector('#cv'), d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let a = 0; for (let i = 0; i < d.length; i += 64) a += d[i] * 3 + d[i + 2]; return a; });
   await p.click('text=Cupcake'); await p.click('#dots button >> nth=5'); await p.click('#d-extra .switch button >> nth=1'); if (!(await p.textContent('#d-title')).startsWith('Get your pens')) fail('switch to felt lost the place');
   await p.click('#next'); const a = await sum(); await p.click('#recolour'); if (a === await sum()) fail('colours did not change'); if (await p.textContent('#d-title') !== 'Icing') fail('recolour lost the place'); }
-{ const p = await mk(SIZES.ipad); if (await p.evaluate(() => document.querySelectorAll('#pics h3').length !== 3 || document.querySelectorAll('#pics .card').length !== PICTURES.length)) fail('home groups wrong');
+{ const p = await mk(SIZES.ipad); if (await p.evaluate(() => document.querySelectorAll('#pics h3').length !== 4 || document.querySelectorAll('#pics .card').length !== PICTURES.length)) fail('home groups wrong');
   await p.screenshot({ path: `${out}/home-groups.png`, fullPage: true });
   await p.click('text=Bunny face'); for (let i = 0; i < 4; i++) await p.click('#next'); await p.click('#colour-it'); if (!(await p.textContent('#d-title')).startsWith('Get your pens')) fail('colour-it goes to the wrong step'); }
 // 2. trick detour, resume, toggles, photos

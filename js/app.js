@@ -27,9 +27,9 @@
     $('draw').hidden = true; $('home').hidden = false; document.title = 'Sketchpad';
     $('kit').textContent = mem.pen === 'felt' ? 'Get some paper, a pencil, a rubber and your felt pens. What shall we draw?' : 'Get some paper, a pencil and a rubber. What shall we draw?';
     $('home-switch').replaceChildren(...penSwitch(home));
-    $('pics').replaceChildren(...[['Nice and easy', 'Four quick steps, and nothing to rub out.'], ['A bit harder', 'More steps, and some shading or colouring tricks.'], ['Tricky', 'For when you want a real challenge.']].flatMap(([name, about], i) => {
+    $('pics').replaceChildren(...[['Nice and easy', 'Four quick steps, and nothing to rub out.', p => p.level === 1 && !p.group], ['Magic and wizards', 'Easy ones too. Four steps each.', p => p.group === 'magic'], ['A bit harder', 'More steps, and some shading or colouring tricks.', p => p.level === 2], ['Tricky', 'For when you want a real challenge.', p => p.level === 3]].flatMap(([name, about, fits]) => {
       const h = document.createElement('h3'), d = document.createElement('div'); h.append(name + ' '); const s = document.createElement('span'); s.textContent = about; h.append(s);
-      d.className = 'cards'; d.append(...PICTURES.filter(p => p.level === i + 1).map(p => card(p, 'p'))); return [h, d];
+      d.className = 'cards'; d.append(...PICTURES.filter(fits).map(p => card(p, 'p'))); return [h, d];
     }));
     $('tricks').replaceChildren(...LESSONS.map(p => card(p, 'l')));
   }
