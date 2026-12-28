@@ -27,7 +27,7 @@
     $('draw').hidden = true; $('home').hidden = false; document.title = 'Sketchpad';
     $('kit').textContent = mem.pen === 'felt' ? 'Get some paper, a pencil, a rubber and your felt pens. What shall we draw?' : 'Get some paper, a pencil and a rubber. What shall we draw?';
     $('home-switch').replaceChildren(...penSwitch(home));
-    $('pics').replaceChildren(...[['Nice and easy', 'Four quick steps, and nothing to rub out.', p => p.level === 1 && !p.group], ['Magic and wizards', 'Easy ones too. Four steps each.', p => p.group === 'magic'], ['A bit harder', 'More steps, and some shading or colouring tricks.', p => p.level === 2], ['Tricky', 'For when you want a real challenge.', p => p.level === 3]].flatMap(([name, about, fits]) => {
+    $('pics').replaceChildren(...[['Nice and easy', 'Four quick steps, and nothing to rub out.', p => p.level === 1 && !p.group], ['Magic and wizards', 'Easy ones too. Four steps each.', p => p.group === 'magic'], ['Dinosaurs', 'Big, simple shapes. Four steps each.', p => p.group === 'dino'], ['A bit harder', 'More steps, and some shading or colouring tricks.', p => p.level === 2], ['Tricky', 'For when you want a real challenge.', p => p.level === 3]].flatMap(([name, about, fits]) => {
       const h = document.createElement('h3'), d = document.createElement('div'); h.append(name + ' '); const s = document.createElement('span'); s.textContent = about; h.append(s);
       d.className = 'cards'; d.append(...PICTURES.filter(fits).map(p => card(p, 'p'))); return [h, d];
     }));
@@ -64,7 +64,7 @@
       $('d-count').textContent = 'All done'; $('d-title').textContent = kind === 'l' ? 'Trick learnt!' : 'You did it!';
       $('d-say').textContent = kind === 'l' ? 'Try this trick in your next picture.' : 'Hold your drawing up next to the screen. Which part of yours do you like best?';
       $('d-tip').textContent = kind === 'l' ? '' : 'Now make it your own. Can you add a background, or change something?';
-      if (kind === 'l') { const pens = P.id === 'felt', use = pens ? PICTURES.filter(p => p.level === 1).slice(0, 4) : PICTURES.filter(p => p.uses.includes(P.id)); if (pens) { mem.pen = 'felt'; save(); } if (use.length) chips(x, 'Pictures that use it', use, 'p'); }
+      if (kind === 'l') { const pens = P.id === 'felt', use = pens ? PICTURES.filter(p => p.level === 1).slice(0, 4) : PICTURES.filter(p => p.uses.includes(P.id)).sort((a, b) => a.level - b.level).slice(0, 5); if (pens) { mem.pen = 'felt'; save(); } if (use.length) chips(x, 'Pictures that use it', use, 'p'); }
       // the easy pictures have no pencil shading, so they can go straight on to colour
       if (kind === 'p' && P.felt) { const b = document.createElement('button'); b.className = 'chip'; b.id = 'colour-it'; b.textContent = 'Colour it with felt pens'; b.onclick = () => { mem.pen = 'felt'; save(); open('p', P.id, n); }; x.append(b); }
     } else {
